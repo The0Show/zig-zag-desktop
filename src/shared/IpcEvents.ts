@@ -1,5 +1,6 @@
 import { UpdateDownloadedEvent, UpdateInfo } from "electron-updater";
 import { Settings } from "./settings";
+import { ZigZagNavigateMode } from "./types";
 
 export interface IpcEventsInput {
     "app:relaunch": [];
@@ -7,7 +8,11 @@ export interface IpcEventsInput {
     "app:get_version": [];
     "tray:set_logged_in": [loggedIn: boolean];
     "tray:set_gemmed": [gemmed: boolean];
+    "player:explore_random": [];
+    "player:navigate": [];
+    "player:update_nav_modes": [modes: ZigZagNavigateMode[]];
     "player:set_gemmed": [gemmed: boolean];
+    "player:set_nav_mode": [mode: ZigZagNavigateMode];
     "settings:get": [];
     "settings:set": [settings: Settings, path?: string];
     "updater:apply": [];
@@ -24,7 +29,11 @@ export interface IpcEventsOutput {
     "app:get_version": string;
     "tray:set_logged_in": void;
     "tray:set_gemmed": void;
+    "player:explore_random": void;
+    "player:navigate": void;
+    "player:update_nav_modes": void;
     "player:set_gemmed": void;
+    "player:set_nav_mode": void;
     "settings:get": Settings;
     "settings:set": void;
     "updater:apply": void;

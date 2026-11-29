@@ -2,6 +2,7 @@ import { Settings } from "shared/settings";
 import { invoke, sendSync } from "./ipc";
 import { handleRenderer } from "./utils/ipcUtils";
 import { UpdateDownloadedEvent } from "electron-updater";
+import { ZigZagNavigateMode } from "shared/types";
 
 type DownloadProgressCallback = (p: number) => void;
 type DownloadCompletedCallback = (i: UpdateDownloadedEvent) => void;
@@ -11,9 +12,20 @@ let onDownloadCompleted: DownloadCompletedCallback = () => { };
 type SetTrackGemmedCallback = (g: boolean) => void;
 let onTrackGemmedCallback: SetTrackGemmedCallback = () => { };
 
+let exploreRandomCallback: Function = () => { };
+let navigateCallback: Function = () => { };
+
+type SetNavigationModeCallback = (m: ZigZagNavigateMode) => void;
+let onSetNavigationMode: SetNavigationModeCallback = () => { };
+
 handleRenderer("updater:progress", (e, p) => onDownloadProgress(p));
 handleRenderer("updater:downloaded", (e, i) => onDownloadCompleted(i));
+
 handleRenderer("player:set_gemmed", (e, g) => onTrackGemmedCallback(g));
+handleRenderer("player:explore_random", () => exploreRandomCallback());
+handleRenderer("player:navigate", () => navigateCallback());
+
+handleRenderer("player:set_nav_mode", (e, m) => onSetNavigationMode(m));
 
 export const ZigZagDesktop = {
     app: {
@@ -25,9 +37,19 @@ export const ZigZagDesktop = {
         setTrackGemmed: (gemmed: boolean) => invoke("tray:set_gemmed", gemmed),
     },
     player: {
-        setTrackGemmed: (cb: SetTrackGemmedCallback) => {
+        setTrackGemmedCallback: (cb: SetTrackGemmedCallback) => {
             onTrackGemmedCallback = cb;
-        }
+        },
+        setExploreRandomCallback: (cb: Function) => {
+            exploreRandomCallback = cb;
+        },
+        setNavigateCallback: (cb: Function) => {
+            navigateCallback = cb;
+        },
+        setNavigationModeCallback: (cb: SetNavigationModeCallback) => {
+            onSetNavigationMode = cb;
+        },
+        updateNavigationModes: (modes: ZigZagNavigateMode[]) => invoke("player:update_nav_modes", modes)
     },
     updater: {
         applyUpdates: () => sendSync("updater:apply"),
