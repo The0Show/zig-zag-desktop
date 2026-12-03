@@ -29,6 +29,8 @@ handleRenderer("player:set_nav_mode", (e, m) => onSetNavigationMode(m));
 
 export const ZigZagDesktop = {
     app: {
+        done: () => invoke("app:done"),
+        setReady: (ready: boolean) => invoke("app:ready_state", ready),
         relaunch: () => invoke("app:relaunch"),
         getVersion: () => sendSync("app:get_version")
     },

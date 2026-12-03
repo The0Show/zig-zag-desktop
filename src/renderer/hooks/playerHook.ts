@@ -21,14 +21,17 @@ ZigZagDesktop.player.setTrackGemmedCallback((g) => {
     if (isCurrentlyGemmed == g) console.warn("Gem desync :(");
 
     GEM_BUTTON.click();
+    ZigZagDesktop.app.done();
 });
 
 ZigZagDesktop.player.setExploreRandomCallback(() => {
     EXPLORE_RANDOM_BUTTON.click();
+    ZigZagDesktop.app.done();
 });
 
 ZigZagDesktop.player.setNavigateCallback(() => {
     NAVIGATE_BUTTON.click();
+    ZigZagDesktop.app.done();
 });
 
 ZigZagDesktop.player.setNavigationModeCallback((m) => {
@@ -40,6 +43,7 @@ ZigZagDesktop.player.setNavigationModeCallback((m) => {
 
         if (button) button.click();
         NAVIGATION_OPTIONS_ARROW.dispatchEvent(new MouseEvent("mouseout", { view: window, bubbles: true, cancelable: true }));
+        ZigZagDesktop.app.done();
     })
 })
 
@@ -68,6 +72,9 @@ function updateNavigationModes() {
         ZigZagDesktop.player.updateNavigationModes(modes);
 
         NAVIGATION_OPTIONS_ARROW.dispatchEvent(new MouseEvent("mouseout", { view: window, bubbles: true, cancelable: true }));
+        requestAnimationFrame(() => {
+            ZigZagDesktop.app.done();
+        })
     })
 }
 

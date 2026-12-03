@@ -3,6 +3,8 @@ import { Settings } from "./settings";
 import { ZigZagNavigateMode } from "./types";
 
 export interface IpcEventsInput {
+    "app:done": [];
+    "app:ready_state": [ready: boolean];
     "app:relaunch": [];
     "app:get_renderer_script": [];
     "app:get_version": [];
@@ -24,6 +26,8 @@ export interface IpcEventsInput {
 }
 
 export interface IpcEventsOutput {
+    "app:done": void;
+    "app:ready_state": void;
     "app:relaunch": void;
     "app:get_renderer_script": string;
     "app:get_version": string;

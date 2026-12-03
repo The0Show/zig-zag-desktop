@@ -6,6 +6,9 @@ import { mainWindow } from "./mainWindow";
 import { handle, sendToRenderer } from "./utils/ipcUtils";
 import { ZigZagNavigateMode } from "shared/types";
 
+import "./utils/fakeHidden"
+import { fakeHidden } from "./utils/fakeHidden";
+
 let tray: Tray | undefined;
 
 export function destroyTray() {
@@ -13,17 +16,24 @@ export function destroyTray() {
     tray = undefined;
 }
 
-let loggedIn: boolean = true;
+let loggedIn: boolean = false;
 let gemmed: boolean = false;
 let modes: ZigZagNavigateMode[] = [];
+
+function capitalizeFirstLetter(val: string) {
+    return String(val).charAt(0).toUpperCase() + String(val).slice(1);
+}
 
 function modeIntoMenu(mode: ZigZagNavigateMode): MenuItemConstructorOptions {
     return {
         type: "radio",
-        label: mode.title,
+        label: capitalizeFirstLetter(mode.title),
         toolTip: mode.description,
         checked: mode.selected,
-        click: () => sendToRenderer("player:set_nav_mode", mode)
+        click() {
+            fakeHidden(true);
+            sendToRenderer("player:set_nav_mode", mode)
+        }
     }
 }
 
@@ -38,8 +48,9 @@ export function updateTrayMenu() {
     if (loggedIn) {
         if (modes && modes.length > 0) {
             menu.append(new MenuItem({
-                label: modes.filter((v) => v.selected)[0].title,
+                label: capitalizeFirstLetter(modes.filter((v) => v.selected)[0].title),
                 click(i) {
+                    fakeHidden(true);
                     sendToRenderer("player:navigate");
                 }
             }));
@@ -56,6 +67,7 @@ export function updateTrayMenu() {
             type: "checkbox",
             checked: gemmed,
             click(i) {
+                fakeHidden(true);
                 sendToRenderer("player:set_gemmed", i.checked);
             }
         }));
@@ -63,6 +75,7 @@ export function updateTrayMenu() {
         menu.append(new MenuItem({
             label: "Explore random",
             click(i) {
+                fakeHidden(true);
                 sendToRenderer("player:explore_random");
             }
         }));
@@ -95,5 +108,10 @@ handle("tray:set_gemmed", async (event, p_gemmed) => {
 
 handle("player:update_nav_modes", async (event, p_modes) => {
     modes = p_modes;
+    updateTrayMenu();
+})
+
+handle("app:ready_state", async (event, ready) => {
+    loggedIn = ready;
     updateTrayMenu();
 })
